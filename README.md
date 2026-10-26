@@ -66,6 +66,29 @@ too sparse to resolve at any size, and the shape read as an infinity symbol with
 it. The whole mark then has to hang low enough that the heads clear the fixed header instead of
 being cropped off the top of the frame.
 
+### The SVG mark is the shipped icon, not a redrawing of it
+
+The mark in the header, the footer and the sign-off is traced verbatim from
+`docs/design/brand/tiehere-app-icon.svg` in the app repo: two filled figures on a 1024 viewBox,
+`fill-rule="evenodd"` for the counters. Before that it was a hand-built pair of stroked
+lemniscates with circles for heads, which was close enough at 32px and plainly an approximation at
+132. Keeping the real geometry means the website and the app store listing show the same object.
+
+The icon ships in several colourways. The site uses the original pair, blue `#0075F6` with brand
+green `#34C24C`, identical in both themes. Fills live in CSS (`.mark-figure-a`, `.mark-figure-b`)
+rather than on the paths, so the nav hover and the finale have something to animate. Two
+consequences of filled shapes rather than outlined ones:
+
+- The finale cannot draw itself with `stroke-dashoffset`. It now scrubs the two figures in from
+  either side and closes them on each other, which says what the product does more directly than
+  a line drawing itself did.
+- The hover move is a percentage translate on a figure, not a pixel translate on a circle, so it
+  scales with whatever size the mark is rendered at.
+
+The colourway has been swapped and swapped back once, and a wrong fill reads as deliberate in a
+screenshot, so `node scripts/check-mark.mjs` asserts both fills in both themes, across the hero
+lockup, the nav lockup and the finale, rather than leaving it to the eye.
+
 ## Making the field feel alive
 
 The original drift was a single oscillator at roughly 7px of travel over a nineteen-second cycle,
@@ -125,6 +148,64 @@ the **horizontal** value of `focus` in `content/site.ts` has any effect.
 
 **When swapping images**, clear `.next/dev/cache/images` or the dev server keeps serving the old
 optimised derivatives under the same filenames.
+
+## Emphasis: the mark's two colours, used as a code
+
+The mark is two figures, one blue and one green. The copy borrows that pair rather than
+decorating with it, and the rule is the same on every screen:
+
+| Tone | Colour | Marks |
+| --- | --- | --- |
+| `here` | green | presence, proximity, the meeting itself. What you get. |
+| `trust` | blue | what the product checks, withholds or protects. What keeps it safe. |
+
+Both tones appear in the hero's first paragraph ("meeting **in person**", "**Nobody here is
+anonymous**"), so a reader learns the code once and it simply works from then on. Blue outnumbers
+green roughly two to one, which is honest rather than accidental: most of what this product has to
+explain is the machinery that makes a stranger safe to meet.
+
+Three headline words take colour, and only three. "here" in the hero and "Here" in the proximity
+chapter are the wordmark's own second half, so they take the wordmark's green; "ladder" in the
+trust chapter is the trust system itself, so it takes blue. Every other headline keeps the serif
+italic doing the emphasis alone, because a page where every heading has a coloured word has no
+emphasis left.
+
+**Brand-exact hues will not do this job.** Measured against the real grounds, `#0075F6` is 4.01:1
+on the paper ground and `#34C24C` is 2.18:1: both fail AA for body text, and the second is barely
+legible. So each tone resolves through a `--em-*` custom property to the member of its own family
+that clears AA on the ground it actually lands on, and the property is redefined per context
+rather than per call site:
+
+| Context | Ground | `trust` | `here` |
+| --- | --- | --- | --- |
+| page, dark theme | `#07090c` | `#2e95ff` 6.5:1 | `#34c24c` 8.5:1 |
+| page, light theme | `#f4f7fa` | `#0b57c7` 6.1:1 | `#1e7a33` 5.0:1 |
+| `#safety` | the theme's inverse | flipped | flipped |
+| `.how-panel` | a grade over photography | `#2e95ff` 5.2:1 | `#34c24c` 6.8:1 |
+
+Brand-exact is still what the mark and the wordmark use, where the type is large enough for 3:1
+to apply.
+
+Two rules keep it from becoming a highlighter pass:
+
+- **Colour is never the only signal.** Every emphasis also carries a weight bump, so it survives
+  greyscale, colour blindness and a printout. In headings the display face already carries that
+  weight, so the bump is dropped there rather than doubled.
+- **Roughly one phrase per paragraph.** `node scripts/check-emphasis.mjs` holds the page to 26
+  highlights and any one section to four, measures every highlight against the ground it actually
+  sits on, and fails on colour without weight. It currently reports 21, eight green and thirteen
+  blue, across nine sections.
+
+Phrases for prose that lives in `content/site.ts` are listed in `content/emphasis.ts`, so the
+content file stays pure text and keeps diffing cleanly against the app's own strings. Copy written
+inline in a component wraps `<Em>` directly. Matching is deliberately dumb: exact substrings,
+longest first, first occurrence only. A cleverer matcher would eventually colour a fragment inside
+a longer word and nobody would notice until it shipped.
+
+Writing the check was worth it twice over: its first run failed four highlights in the safety
+chapter in both themes, which turned out to be the checker walking the DOM for a background that
+is painted by a pseudo-element at `z-index: -1`. The colours were right and the measurement was
+wrong, which is not something a screenshot would have told me.
 
 ## The word "verified"
 

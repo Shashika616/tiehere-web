@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Mark from "@/components/ui/Mark";
 import StoreButtons from "@/components/ui/StoreButtons";
 import { RevealLines, Rise } from "@/components/ui/Reveal";
+import { Em } from "@/components/ui/Em";
 import { clamp } from "@/lib/scroll";
 import { onTick, ORDER } from "@/lib/ticker";
 
@@ -24,43 +25,39 @@ export default function FinalCta() {
     const el = wrap.current;
     if (!el) return;
 
-    const paths = Array.from(el.querySelectorAll<SVGPathElement>(".mark-path"));
-    const heads = Array.from(el.querySelectorAll<SVGCircleElement>(".mark-head"));
+    const figures = Array.from(el.querySelectorAll<SVGPathElement>(".mark-draw"));
+    if (figures.length === 0) return;
 
     if (reduced) {
-      paths.forEach((p) => (p.style.strokeDashoffset = "0"));
-      heads.forEach((h) => (h.style.opacity = "1"));
+      figures.forEach((f) => {
+        f.style.opacity = "1";
+        f.style.transform = "none";
+      });
       return;
     }
 
     let progress = 0;
-
-    paths.forEach((p) => {
-      const len = p.getTotalLength();
-      p.style.strokeDasharray = `${len}`;
-      p.style.strokeDashoffset = `${len}`;
-    });
-
-    const lens = paths.map((path) => path.getTotalLength());
     let last = -1;
 
     return onTick({
       order: ORDER.scene,
       read: () => {
         const r = el.getBoundingClientRect();
-        // 0 when the block enters the lower third, 1 once it is centred.
+        // 0 as the block enters the lower third, 1 once it is centred.
         progress = clamp((window.innerHeight * 0.92 - r.top) / (window.innerHeight * 0.65));
       },
       write: () => {
         const v = Math.round(progress * 500) / 500;
         if (v === last) return;
         last = v;
-        paths.forEach((path, i) => {
-          const local = clamp((v - i * 0.12) / 0.78);
-          path.style.strokeDashoffset = String(lens[i] * (1 - local));
-        });
-        heads.forEach((h, i) => {
-          h.style.opacity = String(clamp((v - 0.62 - i * 0.1) / 0.22));
+        // The two figures arrive apart and close on each other. The outlined
+        // mark drew itself with a dash offset; these are filled shapes, and
+        // closing a gap says what the product does anyway.
+        figures.forEach((f, i) => {
+          const local = clamp((v - i * 0.1) / 0.8);
+          const away = (1 - local) * (i === 0 ? -9 : 9);
+          f.style.opacity = String(local);
+          f.style.transform = `translateX(${away.toFixed(2)}%) scale(${(0.94 + local * 0.06).toFixed(3)})`;
         });
       },
     });
@@ -82,7 +79,8 @@ export default function FinalCta() {
 
           <Rise delay={140}>
             <p className="t-lead mt-8 max-w-[44ch]">
-              Pick an intent, pick a window, and meet one person who is actually there.
+              Pick an intent, pick a window, and <Em tone="here">meet one person who is actually
+              there</Em>.
             </p>
           </Rise>
 

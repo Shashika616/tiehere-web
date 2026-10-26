@@ -1,5 +1,6 @@
 import { SAFETY } from "@/content/site";
 import { RevealLines, Rise } from "@/components/ui/Reveal";
+import { Em, Marked } from "@/components/ui/Em";
 
 /**
  * The still chapter, and the one that carries the site's most important
@@ -52,7 +53,7 @@ export default function Safety() {
             <div key={s.title} className="border-t border-alt-line pt-7">
               <h3 className="text-[1.3rem] font-medium tracking-tight text-alt-fg">{s.title}</h3>
               <p className="mt-4 max-w-[42ch] text-[0.98rem] leading-relaxed text-alt-fg-2">
-                {s.body}
+                <Marked text={s.body} />
               </p>
             </div>
           ))}
@@ -74,8 +75,9 @@ export default function Safety() {
               is selling you a feeling rather than a fact.
             </p>
             <p className="max-w-[44ch] text-[1.05rem] leading-relaxed text-alt-fg-2">
-              What the checks do is make anonymity expensive. If something goes wrong there is
-              a real identity to find, and that is a deterrent, not a guarantee. Meet somewhere
+              What the checks do is <Em tone="trust">make anonymity expensive</Em>. If something
+              goes wrong there is a real identity to find, and that is{" "}
+              <Em tone="trust">a deterrent, not a guarantee</Em>. Meet somewhere
               public. Tell a trusted contact where you are going. Leave whenever you want to,
               and you never owe anyone an explanation for going.
             </p>

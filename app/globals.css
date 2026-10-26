@@ -400,12 +400,14 @@ header[data-header] a[href="/#get"] {
   opacity: 1;
 }
 
-/* ---- The mark, when it draws itself at the finale ---- */
-.mark-path {
-  stroke-dashoffset: 0;
-}
-.mark-head {
+/* ---- The mark at the finale ----
+   The figures arrive apart and close on each other, which is the product's
+   own idea. They are filled shapes traced from the shipped icon, so this
+   replaces the stroke-draw the earlier outlined mark used. */
+.mark-draw {
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* Hide the native scrollbar on the mobile intent carousel without
@@ -504,15 +506,17 @@ html[data-brand-flight="1"] #nav-lockup {
   transition: opacity 180ms linear;
 }
 
-/* A small piece of life on the mark: the green figure lifts toward the blue
-   one on hover, which is the product's whole idea in two pixels. */
-#nav-lockup circle:nth-of-type(2) {
+/* A small piece of life on the mark: the green figure leans toward the blue
+   one on hover, which is the product's whole idea in two pixels. The mark is
+   now the icon's own geometry, so the rule moves a filled figure rather than
+   the circle the earlier approximation drew. */
+#nav-lockup .mark-figure-b {
   transition: transform 320ms var(--ease-out-soft);
   transform-box: fill-box;
   transform-origin: center;
 }
-.group:hover #nav-lockup circle:nth-of-type(2) {
-  transform: translateY(-9px);
+.group:hover #nav-lockup .mark-figure-b {
+  transform: translate(-4%, -5%);
 }
 
 /* ---- The wordmark ----
@@ -525,6 +529,76 @@ html[data-brand-flight="1"] #nav-lockup {
 }
 html[data-film-light="1"] header[data-header] .brand-here {
   color: #1e7a33;
+}
+
+/* ---- Emphasis: the mark's two colours, used as a code ----
+   The mark is two figures, one blue and one green, and the copy borrows that
+   pair rather than decorating with it. The rule is semantic and holds
+   everywhere:
+
+     GREEN  presence and the meeting itself. What you get.
+     BLUE   what the product checks, withholds or protects. What keeps it safe.
+
+   A reader meets both in the hero's first paragraph and has the code from
+   then on. Two constraints keep it from becoming confetti:
+
+   1. Colour is never the only signal. Every emphasis also carries a weight
+      bump, so it still reads as emphasis in greyscale, to a colour-blind
+      reader, and in a printout. WCAG 1.4.1 is the floor here, not the goal.
+   2. One phrase per paragraph, roughly, and never the same phrase twice in
+      one block. The budget is enforced by `scripts/check-emphasis.mjs`,
+      because this is exactly the kind of thing that creeps.
+
+   Brand-exact hues will not do the job at body size. Measured against the
+   real grounds: #0075F6 is 4.01:1 on the paper ground and #34C24C is 2.18:1,
+   both failing AA for body text. So each tone resolves to the darkest or
+   lightest member of its own family that clears AA on the ground it actually
+   lands on, and the token is redefined per context rather than per call site.
+   Brand-exact is still what the mark and the wordmark use, where the type is
+   large enough for 3:1 to apply. */
+:root {
+  /* Dark ground: 6.5:1 and 8.5:1. */
+  --em-trust: #2e95ff;
+  --em-here: #34c24c;
+}
+html[data-theme="light"] {
+  /* Paper ground: 6.1:1 and 5.0:1. */
+  --em-trust: #0b57c7;
+  --em-here: #1e7a33;
+}
+/* The safety chapter is always the inverse of the current theme, exactly as
+   its own --color-alt-* tokens are, so the pair has to flip back. */
+#safety {
+  --em-trust: #0b57c7;
+  --em-here: #1e7a33;
+}
+html[data-theme="light"] #safety {
+  --em-trust: #2e95ff;
+  --em-here: #34c24c;
+}
+/* Type over photography is white on a dark grade whatever the theme does. */
+.how-panel {
+  --em-trust: #2e95ff;
+  --em-here: #34c24c;
+}
+
+.em-trust,
+.em-here {
+  font-weight: 500;
+}
+.em-trust {
+  color: var(--em-trust);
+}
+.em-here {
+  color: var(--em-here);
+}
+/* In a heading the weight bump is already carried by the display face, and
+   adding more makes the word sit forward of its own line. */
+.t-display .em-trust,
+.t-display .em-here,
+.t-h2 .em-trust,
+.t-h2 .em-here {
+  font-weight: inherit;
 }
 
 /* ---- Navigation states ----
@@ -928,4 +1002,16 @@ html[data-theme="light"] .theme-toggle-knob {
     rgba(var(--alt-scrim), 0.55) 89%,
     rgba(var(--alt-scrim), 0) 100%
   );
+}
+
+/* ---- The mark ----
+   The two figures carry the brand pair, blue and green, identical in both
+   themes and never tinted: the same colourway as the shipped app icon the
+   geometry is traced from. Fill lives here rather than on the element so the
+   hover and finale rules above have something to hold on to. */
+.mark-figure-a {
+  fill: var(--color-brand-blue);
+}
+.mark-figure-b {
+  fill: var(--color-brand-green);
 }

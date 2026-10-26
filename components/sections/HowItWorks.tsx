@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { STEPS } from "@/content/site";
 import { RevealLines } from "@/components/ui/Reveal";
+import { Marked } from "@/components/ui/Em";
 import { scrollState } from "@/lib/scroll";
 import { onTick, ORDER } from "@/lib/ticker";
 
@@ -82,7 +83,9 @@ export default function HowItWorks() {
 
               <div className="mt-8 flex items-start gap-8 md:mt-10 md:gap-14">
                 <span className="t-label mt-1.5 shrink-0 !text-on-media-3">{step.n}</span>
-                <p className="t-lead max-w-[44ch] !text-on-media-2">{step.body}</p>
+                <p className="t-lead max-w-[44ch] !text-on-media-2">
+                  <Marked text={step.body} />
+                </p>
               </div>
             </div>
           </article>

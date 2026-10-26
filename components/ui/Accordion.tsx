@@ -2,6 +2,7 @@
 
 import { useState, useId } from "react";
 import type { Faq } from "@/content/site";
+import { Marked } from "@/components/ui/Em";
 
 export default function Accordion({ items }: { items: Faq[] }) {
   // Everything closed on arrival. An accordion that opens one item for you
@@ -68,7 +69,9 @@ function Row({
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }}
       >
         <div className="overflow-hidden">
-          <p className="t-lead max-w-[46rem] pb-7 !text-[1rem]">{item.a}</p>
+          <p className="t-lead max-w-[46rem] pb-7 !text-[1rem]">
+            <Marked text={item.a} />
+          </p>
         </div>
       </div>
     </div>

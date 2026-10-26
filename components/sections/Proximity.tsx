@@ -1,6 +1,7 @@
 import { RevealLines, Rise } from "@/components/ui/Reveal";
 import Ticker from "@/components/ui/Ticker";
 import { INTENTS } from "@/content/site";
+import { Em } from "@/components/ui/Em";
 
 /**
  * The turn: scattered people become a place. The film lands the cloud onto a
@@ -16,13 +17,13 @@ export default function Proximity() {
             <RevealLines
               as="h2"
               className="t-h2 max-w-[15ch]"
-              lines={[<span key="line-emph"><span className="t-serif">Here</span> is not</span>, "a metaphor."]}
+              lines={[<span key="line-emph"><span className="t-serif em-here">Here</span> is not</span>, "a metaphor."]}
             />
           </div>
 
           <Rise delay={140}>
             <p className="t-lead max-w-[40ch]">
-              TieHere only shows you what is happening within reach, inside a window you are
+              TieHere only shows you what is happening <Em tone="here">within reach</Em>, inside a window you are
               actually free. Proximity is the filter that makes a yes cheap, and a cheap yes is
               the only kind anyone ever says.
             </p>

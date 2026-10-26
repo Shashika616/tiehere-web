@@ -1,6 +1,7 @@
 import { RevealLines, Rise } from "@/components/ui/Reveal";
 import Lockup from "@/components/ui/Lockup";
 import StoreButtons from "@/components/ui/StoreButtons";
+import { Em } from "@/components/ui/Em";
 
 export default function Hero() {
   return (
@@ -38,7 +39,7 @@ export default function Hero() {
           lines={[
             "Connect with",
             <span key="line-emph">
-              who&rsquo;s <span className="t-serif">here</span>.
+              who&rsquo;s <span className="t-serif em-here">here</span>.
             </span>,
           ]}
         />
@@ -46,9 +47,9 @@ export default function Hero() {
         <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-[1.1fr_1fr] md:items-end">
           <Rise delay={120}>
             <p className="t-lead max-w-[42ch]">
-              Professionals near you, meeting in person, around something specific. Nobody
-              here is anonymous. Not a feed to scroll. A small number of real meetings you
-              actually show up to.
+              Professionals near you, meeting <Em tone="here">in person</Em>, around something
+              specific. <Em tone="trust">Nobody here is anonymous.</Em> Not a feed to scroll. A
+              small number of real meetings you actually show up to.
             </p>
           </Rise>
 

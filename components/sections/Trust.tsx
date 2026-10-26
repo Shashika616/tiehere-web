@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TRUST } from "@/content/site";
 import { RevealLines, Rise } from "@/components/ui/Reveal";
+import { Marked } from "@/components/ui/Em";
 
 /**
  * The differentiator chapter. A sticky ladder on the left fills blue → green
@@ -37,7 +38,7 @@ export default function Trust() {
         <RevealLines
           as="h2"
           className="t-h2 max-w-[20ch]"
-          lines={["Trust is not a badge.", <span key="line-emph">It is a <span className="t-serif">ladder</span>, and you climb it.</span>]}
+          lines={["Trust is not a badge.", <span key="line-emph">It is a <span className="t-serif em-trust">ladder</span>, and you climb it.</span>]}
         />
         <Rise delay={120}>
           <p className="t-lead mt-8 max-w-[52ch]">
@@ -128,7 +129,7 @@ export default function Trust() {
                 <p className="t-lead mt-6 max-w-[44ch]">{r.unlocks}</p>
                 <p className="mt-4 max-w-[44ch] text-[0.9rem] leading-relaxed text-fg-3">
                   <span className="t-label mr-2 !inline">needs</span>
-                  {r.requires}
+                  <Marked text={r.requires} />
                 </p>
               </Rise>
             </div>

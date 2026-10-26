@@ -1,6 +1,7 @@
 import { PRINCIPLES } from "@/content/site";
 import { RevealLines, Rise } from "@/components/ui/Reveal";
 import Numeral from "@/components/ui/Numeral";
+import { Marked } from "@/components/ui/Em";
 
 /**
  * The three decisions a competitor cannot copy without rebuilding their
@@ -24,7 +25,9 @@ export default function Principles() {
               <div className="flex h-full flex-col gap-5 bg-surface p-8 md:p-10">
                 <Numeral value={i + 1} />
                 <h3 className="t-h3 !text-[clamp(1.25rem,2vw,1.6rem)] max-w-[16ch]">{p.title}</h3>
-                <p className="text-[0.95rem] leading-relaxed text-fg-3">{p.body}</p>
+                <p className="text-[0.95rem] leading-relaxed text-fg-3">
+                  <Marked text={p.body} />
+                </p>
               </div>
             </Rise>
           ))}

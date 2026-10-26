@@ -1,4 +1,5 @@
 import { RevealLines, Rise } from "@/components/ui/Reveal";
+import { Em } from "@/components/ui/Em";
 
 /**
  * The argument against the feed, made by the film as much as the copy: this
@@ -20,7 +21,8 @@ export default function Problem() {
             <p className="t-lead">
               Every professional network you belong to is optimised for accumulation. Add, follow,
               connect, grow the number. None of them are optimised for the only thing that has ever
-              actually changed a career: sitting across from one person for forty minutes.
+              actually changed a career: <Em tone="here">sitting across from one person for forty
+              minutes</Em>.
             </p>
           </Rise>
           <Rise delay={200}>
