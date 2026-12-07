@@ -13,17 +13,20 @@ export function RevealLines({
   as: Tag = "h2",
   className = "",
   stagger = 90,
+  depth,
 }: {
   lines: ReactNode[];
   as?: ElementType;
   className?: string;
   stagger?: number;
+  /** Scroll-linked drift as it passes (components/motion/MotionLayer.tsx). */
+  depth?: number;
 }) {
   const ref = useInView<HTMLDivElement>(0.3);
   const label = lines.map((l) => (typeof l === "string" ? l : "")).join(" ").trim();
 
   return (
-    <div ref={ref}>
+    <div ref={ref} data-depth={depth}>
       <Tag className={className} aria-label={label || undefined}>
         {lines.map((line, i) => (
           <span className="reveal-line" key={i} aria-hidden="true">

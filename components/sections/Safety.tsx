@@ -37,6 +37,7 @@ export default function Safety() {
       />
       <div className="shell">
         <RevealLines
+          depth={1}
           as="h2"
           className="t-h2 max-w-[17ch] !text-alt-fg"
           lines={["Meeting a stranger", <span key="line-emph">is a real <span className="t-serif">risk</span>.</span>]}

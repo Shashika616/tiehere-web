@@ -32,7 +32,7 @@ export default function Hero() {
         <Lockup id="hero-lockup" variant="hero" />
       </div>
 
-      <div className="shell w-full">
+      <div className="shell w-full" data-hero-copy="">
         <RevealLines
           as="h1"
           className="t-display max-w-[16ch]"

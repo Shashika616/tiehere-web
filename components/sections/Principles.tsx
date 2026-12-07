@@ -14,6 +14,7 @@ export default function Principles() {
     <section id="principles" data-film="settle" className="relative py-28 md:py-36">
       <div className="shell">
         <RevealLines
+          depth={1}
           as="h2"
           className="t-h2 max-w-[22ch]"
           lines={["Three things this app", <span key="line-emph">refuses to <span className="t-serif">do</span>.</span>]}

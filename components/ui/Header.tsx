@@ -134,6 +134,7 @@ export default function Header() {
             <ThemeToggle />
             <a
               href="/#get"
+              data-magnetic=""
               className="rounded-full bg-cta px-5 py-2.5 text-[0.875rem] font-medium tracking-tight text-cta-fg transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-[0.97]"
             >
               Get the app

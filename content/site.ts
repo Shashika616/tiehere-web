@@ -96,22 +96,6 @@ export const INTENTS: Intent[] = [
     image: "/intents/outing.jpg",
     focus: "52% 50%",
   },
-  {
-    id: "rideshare",
-    label: "RIDE SHARE",
-    tagline: "Share the road, split the fare",
-    note: "Same direction, same hour. The commute stops being dead time.",
-    image: "/intents/rideshare.jpg",
-    focus: "50% 50%",
-  },
-  {
-    id: "dating",
-    label: "DATING",
-    tagline: "Connect beyond the office",
-    note: "One intent out of seven, and entirely opt-in. It is not what this app is.",
-    image: "/intents/dating.jpg",
-    focus: "38% 50%",
-  },
 ];
 
 export type Step = {
@@ -142,7 +126,7 @@ export const STEPS: Step[] = [
   {
     n: "03",
     title: "You meet",
-    body: "Details unlock on confirmation. Safety features travel with you. Afterwards you both rate, and the ladder remembers.",
+    body: "The meetup's chat opens on confirmation. Safety features travel with you. Afterwards you both rate, and the ladder remembers.",
     image: "/steps/step-3.jpg",
     meta: "in person",
   },
@@ -212,8 +196,8 @@ export const SAFETY: Safety[] = [
     body: "People outside the app who you choose in advance. They are who the SOS reaches. They never need an account.",
   },
   {
-    title: "The safety gate",
-    body: "Contact details are shared on confirmation, per participant, and only between people who have both cleared level 2. Not to a group. Not in advance.",
+    title: "Contact details stay private",
+    body: "Phone numbers and email addresses are never shown to other members, and messages that contain contact details are refused before they are posted.",
   },
   {
     title: "Quantised coordinates",
@@ -226,7 +210,7 @@ export type Faq = { q: string; a: string };
 export const FAQ: Faq[] = [
   {
     q: "Is this a dating app?",
-    a: "No. Dating is one of seven intents and it is entirely opt-in. The other six (coffee, meals, networking, mentorship, outings and ride shares) are what the app is built around, and you never see an intent you did not ask for.",
+    a: "No. TieHere is for meeting in person for coffee, meals, networking, mentorship and outings. It is not a dating service, and its terms do not allow using it to arrange dates.",
   },
   {
     q: "Who can see where I am?",

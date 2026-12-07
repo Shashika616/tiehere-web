@@ -455,6 +455,120 @@ header[data-header] a[href="/#get"] {
   font-weight: 500;
 }
 
+/* The legal documents (lib/legal.ts): sub-headings, numbered lists, links,
+   tables, and section anchors that land below the fixed header. */
+.doc h2,
+.doc h3 {
+  scroll-margin-top: 5.5rem;
+}
+.doc h3 {
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 2rem 0 0.8rem;
+}
+.doc ol {
+  margin: 0 0 1.4rem 1.3rem;
+  padding: 0;
+  list-style: decimal;
+  color: var(--color-fg-2);
+}
+.doc ol li::before {
+  content: none;
+}
+.doc a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.doc a:hover {
+  text-decoration-color: currentColor;
+}
+.doc-table {
+  margin: 1.6rem 0 2rem;
+  max-width: 100%;
+}
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.doc thead th {
+  color: var(--color-fg-3);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.doc tbody th,
+.doc tbody td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-fg-2);
+  overflow-wrap: anywhere;
+}
+.doc tbody th {
+  color: var(--color-fg);
+  font-weight: 500;
+  width: 26%;
+}
+
+/* Narrow screens: each row stacks as a card, its first cell the title and
+   each other cell under its own header, so the page never scrolls sideways. */
+@media (max-width: 720px) {
+  .doc table,
+  .doc tbody,
+  .doc tr,
+  .doc tbody th,
+  .doc tbody td {
+    display: block;
+    width: auto;
+  }
+  .doc thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .doc tbody tr {
+    background: var(--color-raise);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .doc tbody th,
+  .doc tbody td {
+    border: 0;
+    padding: 0;
+  }
+  .doc tbody th {
+    margin-bottom: 0.15rem;
+  }
+  .doc tbody td {
+    margin-top: 0.6rem;
+  }
+  .doc tbody td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-fg-3);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+  }
+}
+
 /* Anchored sections must not land under the fixed header when the nav jumps. */
 section[id],
 article[id] {
@@ -1014,4 +1128,133 @@ html[data-theme="light"] .theme-toggle-knob {
 }
 .mark-figure-b {
   fill: var(--color-brand-green);
+}
+
+/* ---- The entrance (components/motion/Entrance.tsx) ----
+   Only drawn while the inline script in layout.tsx has set
+   data-entrance="playing", so without JS, under reduced motion, with a deep
+   link or after navigating back to the home page, it does not exist. While it
+   plays it holds the hero exactly at the start of its own reveal, so lifting
+   the cover simply lets the existing transitions run. */
+.entrance {
+  display: none;
+}
+html[data-entrance="playing"] .entrance,
+.entrance.is-live {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* The app screen inside the phone, in the app's own two themes. */
+  --scr: #0d1117;
+  --scr-card: #161b22;
+  --scr-ink: #ffffff;
+  --scr-sub: #9aa7b3;
+  --scr-chip: rgba(255, 255, 255, 0.08);
+  --scr-banner: #262b33;
+  /* The app's splash ground and text (AppPalette, dark). */
+  --splash-top: #0a121c;
+  --splash: #070d15;
+  --splash-ink: #f1f5f9;
+  --splash-sub: #a9b6c4;
+}
+html[data-theme="light"] .entrance {
+  --scr: #f4f7fa;
+  --scr-card: #ffffff;
+  --scr-ink: #0b0f14;
+  --scr-sub: #5b6673;
+  --scr-chip: rgba(11, 15, 20, 0.06);
+  --scr-banner: #ffffff;
+  --splash-top: #f7f9fc;
+  --splash: #f0f4f8;
+  --splash-ink: #131a23;
+  --splash-sub: #4f5c6b;
+}
+.entrance-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 42% at 44% 46%, color-mix(in srgb, var(--color-brand-blue) 10%, transparent), transparent 70%),
+    radial-gradient(36% 40% at 58% 56%, color-mix(in srgb, var(--color-brand-green) 8%, transparent), transparent 70%),
+    var(--color-bg);
+}
+.entrance-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.entrance-stage {
+  /* Centred by hand: on a tall phone the stage is wider than the screen,
+     and a grid stops centring an item once it overflows. `translate` is its
+     own property, so it composes with the transform the flight animates. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(92vmin, 760px);
+  aspect-ratio: 1;
+  transform-origin: center;
+  will-change: transform, opacity;
+  font-family: var(--font-sans);
+}
+/* Drawn only once the script has set where everything starts, so the
+   finished phone never flashes up for a frame before it rises. */
+.entrance:not(.is-live) .entrance-stage {
+  visibility: hidden;
+}
+/* On a tall phone the drawn phone is sized by height, so its screen text
+   stays readable; the empty sides of the stage simply fall off-screen. */
+@media (max-aspect-ratio: 3/4) {
+  .entrance-stage {
+    width: min(86svh, 210vw);
+  }
+}
+.entrance-skip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-fg-3);
+  pointer-events: none;
+}
+html[data-entrance="playing"] #hero-lockup,
+html[data-entrance="playing"] [data-brand-flyer],
+html[data-entrance-lockup="hold"] #hero-lockup,
+html[data-entrance-lockup="hold"] [data-brand-flyer] {
+  visibility: hidden !important;
+}
+html[data-entrance="playing"] header[data-header] {
+  opacity: 0;
+}
+html[data-entrance="playing"] #home .reveal-line > span {
+  transform: translateY(110%) !important;
+  transition: none !important;
+}
+html[data-entrance="playing"] #home .rise {
+  opacity: 0 !important;
+  transform: translateY(18px) !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-entrance="playing"] .entrance {
+    display: none;
+  }
+}
+/* If the entrance script ever failed part-way, the cover still goes. */
+.entrance.is-live {
+  animation: entrance-failsafe 0s linear 12s forwards;
+}
+@keyframes entrance-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }

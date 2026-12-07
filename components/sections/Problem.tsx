@@ -11,6 +11,7 @@ export default function Problem() {
     <section data-film="sparse" className="relative flex min-h-[100svh] items-center py-32">
       <div className="shell w-full">
         <RevealLines
+          depth={1}
           as="h2"
           className="t-h2 max-w-[20ch]"
           lines={["You know a thousand", <span key="line-emph">people. You&rsquo;ve <span className="t-serif">met</span> forty.</span>]}

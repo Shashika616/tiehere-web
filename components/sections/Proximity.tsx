@@ -15,6 +15,7 @@ export default function Proximity() {
         <div className="grid gap-12 md:grid-cols-[1fr_0.9fr] md:items-end">
           <div>
             <RevealLines
+          depth={1}
               as="h2"
               className="t-h2 max-w-[15ch]"
               lines={[<span key="line-emph"><span className="t-serif em-here">Here</span> is not</span>, "a metaphor."]}

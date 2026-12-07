@@ -17,7 +17,7 @@ const KEY = "tiehere:scroll:";
  * switching it off alone would mean coming back from /privacy dumps you at the
  * top of a nineteen-thousand-pixel page instead of where you were reading.
  *
- *   deep link (/#safety)  -> honour it
+ *   deep link (/#safety)  -> honour it once, then drop the hash from the URL
  *   back or forward       -> restore the position we saved for that page
  *   fresh load or reload  -> the hero, every time
  */
@@ -63,6 +63,11 @@ export default function ScrollEntry() {
       requestAnimationFrame(() =>
         requestAnimationFrame(() => go(el ? Math.max(0, flowTop(el) - headerOffset()) : 0)),
       );
+      // Honoured once, then taken out of the address bar: arriving from
+      // /privacy via "/#trust" otherwise left the hash there, so every later
+      // refresh reopened on that section and skipped the hero and entrance.
+      // The existing state is kept, which the Next.js router relies on.
+      history.replaceState(history.state, "", window.location.pathname + window.location.search);
     } else if (navType === "back_forward" && saved) {
       requestAnimationFrame(() => requestAnimationFrame(() => go(Number(saved) || 0)));
     } else {

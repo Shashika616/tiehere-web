@@ -71,7 +71,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "try{var d=document.documentElement,t=null;try{t=localStorage.getItem('tiehere:theme')}catch(e){}" +
               "if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}" +
               "d.dataset.theme=t;" +
-              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.brandFlight='pending'}}catch(e){}",
+              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.brandFlight='pending';" +
+              // The entrance (components/motion/Entrance.tsx): on a full load of
+              // the home page with no deep link. Cleared after 9 s whatever
+              // happens, so a failed script can never leave the page covered.
+              "if(location.pathname==='/'&&!location.hash){d.dataset.entrance='playing';" +
+              "setTimeout(function(){delete d.dataset.entrance;delete d.dataset.entranceLockup;d.style.overflow=''},11000)}}}catch(e){}",
           }}
         />
         <a

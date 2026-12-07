@@ -31,6 +31,10 @@ await p.evaluateOnNewDocument(() => {
 
 await p.goto("http://localhost:4321/", { waitUntil: "networkidle0", timeout: 60000 });
 await new Promise(r => setTimeout(r, 2000));
+// The entrance (components/motion/Entrance.tsx) holds the page for a few
+// seconds on a fresh load; measure the site, not the cover.
+await p.waitForFunction(() => !document.documentElement.dataset.entrance && !document.querySelector("[data-entrance-root]"), { timeout: 15000 });
+await new Promise(r => setTimeout(r, 500));
 
 await p.evaluate(() => {
   window.__stats.rects = 0; window.__stats.frames = 0;

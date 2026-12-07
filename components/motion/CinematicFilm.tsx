@@ -22,7 +22,7 @@ const ALPHA_STEPS = 12;
  *
  * One fixed canvas behind the entire document, playing a single continuous
  * shot that is scrubbed by scroll: a thousand scattered people become a city,
- * become seven reasons to meet, become a trust ladder, go still for safety,
+ * become five reasons to meet, become a trust ladder, go still for safety,
  * and finally lock into the TieHere mark. There is no video file. Every frame
  * is generated, which is why it weighs nothing and never buffers.
  *
@@ -55,6 +55,26 @@ export default function CinematicFilm() {
     let w = 0;
     let h = 0;
     let count = 0;
+
+    /* ---- quality governor ----
+       The same film on a slow laptop or an entry-level phone: fewer
+       particles, a smaller backing store and no bloom. Devices that say they
+       are modest (4 cores or fewer, 4 GB or less, Data Saver) start a step
+       down; any device that cannot hold ~45 fps steps down while it plays,
+       at most twice, and never back up, so it settles instead of see-sawing.
+       Formations place particles proportionally, so fewer still draw every
+       shape, just less densely. */
+    const QUALITY = [
+      { share: 1, dpr: 1.25, bloom: true },
+      { share: 0.65, dpr: 1, bloom: true },
+      { share: 0.42, dpr: 0.85, bloom: false },
+    ];
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    let tier =
+      (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || nav.connection?.saveData ? 1 : 0;
+    let frameSum = 0;
+    let frameCount = 0;
+    let governorFrom = performance.now() + 2500;
 
     /* ---- particle buffers (flat arrays, no per-frame allocation) ---- */
     let ax = new Float32Array(0), ay = new Float32Array(0), az = new Float32Array(0);
@@ -124,7 +144,7 @@ export default function CinematicFilm() {
       }
 
       // Denser, because a rope and an ambient field both need bodies.
-      count = mqSmall.matches ? 700 : 1400;
+      count = Math.round((mqSmall.matches ? 700 : 1400) * QUALITY[tier].share);
       const f = () => new Float32Array(count);
       ax = f(); ay = f(); az = f();
       bx = f(); by = f(); bz = f();
@@ -230,7 +250,7 @@ export default function CinematicFilm() {
     const measure = () => {
       // Soft dots and gradients: 1.25x is indistinguishable from 2x here and
       // is 60% fewer pixels to fill every frame.
-      const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+      const dpr = Math.min(QUALITY[tier].dpr, window.devicePixelRatio || 1);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -282,19 +302,58 @@ export default function CinematicFilm() {
     };
 
     const t0 = performance.now();
+    let lastNow = t0;
+    let lastY = window.scrollY;
+    // Scroll speed in px/s, smoothed: what carries the field with the page.
+    let scrollV = 0;
 
     const draw = (now: number) => {
       // Nothing to draw while an opaque section covers the whole viewport.
-      if (scrollState.covered) return;
+      if (scrollState.covered) {
+        lastNow = now;
+        lastY = window.scrollY;
+        return;
+      }
 
       const time = (now - t0) / 1000;
+      const rawDt = now - lastNow;
+      const dt = Math.min(64, Math.max(1, rawDt));
+      lastNow = now;
 
-      // Filmic lag. The picture trails the scrubber slightly, which is most of
-      // why it reads as footage rather than as a slider.
+      // Watch the frame rate (not counting the first moments after a load
+      // or a resize, or a gap from a hidden tab) and step down if it sags.
+      if (tier < QUALITY.length - 1 && now > governorFrom && rawDt < 250) {
+        frameSum += rawDt;
+        if (++frameCount >= 90) {
+          if (frameSum / frameCount > 22) {
+            tier++;
+            allocate();
+            measure();
+            governorFrom = now + 1500;
+          }
+          frameSum = 0;
+          frameCount = 0;
+        }
+      }
+
+      // Filmic lag, kept short. Lenis already glides the page, so the picture
+      // trails it by ~55 ms rather than the ~200 ms a fixed 0.075 per frame
+      // added on top (which also ran faster on a 120 Hz screen than at 60):
+      // close enough that the particles move WITH the page, loose enough to
+      // still read as footage rather than a slider.
       scrollState.smooth = reduced
         ? scrollState.raw
-        : lerp(scrollState.smooth, scrollState.raw, 0.075);
+        : lerp(scrollState.smooth, scrollState.raw, 1 - Math.exp(-dt / 55));
       const p = scrollState.smooth;
+
+      const y = window.scrollY;
+      const instant = ((y - lastY) / dt) * 1000;
+      lastY = y;
+      scrollV = reduced ? 0 : lerp(scrollV, instant, 1 - Math.exp(-dt / 140));
+      scrollState.velocity = scrollV;
+      // Near particles drift with the scroll more than far ones: depth you
+      // feel only while moving. Capped, so a fling never tears the shapes.
+      const carry = clamp(scrollV * -0.028, -46, 46);
 
       /* --- which two chapters are we between --- */
       let i0 = 0;
@@ -324,7 +383,7 @@ export default function CinematicFilm() {
       const dark = luminance < 0.5;
 
       /* --- atmosphere: one soft brand-tinted bloom, drifting --- */
-      if (dark === palette.dark && bloomBmp) {
+      if (dark === palette.dark && bloomBmp && QUALITY[tier].bloom) {
         const bx0 = w * (0.5 + Math.sin(time * 0.14) * 0.17 + cmx * 0.04);
         const by0 = h * (0.46 + Math.cos(time * 0.105) * 0.14);
         const d = bloomRadius * 2;
@@ -388,11 +447,11 @@ export default function CinematicFilm() {
 
         const rx = x * ca - y * sa;
         const ry = x * sa + y * ca;
+        const depth = clamp((s - 0.55) / 0.95);
         const px = cx + rx * s * S;
-        const py = cy + ry * s * S;
+        const py = cy + ry * s * S + carry * (0.25 + depth);
         if (px < -60 || px > w + 60 || py < -60 || py > h + 60) continue;
 
-        const depth = clamp((s - 0.55) / 0.95);
         const twinkle = 1 + twk * (s5 * cosD2[i] + c5 * sinD2[i]);
         const alpha = keep * (0.12 + depth * 0.58) * twinkle;
         let step = (alpha * ALPHA_STEPS) | 0;

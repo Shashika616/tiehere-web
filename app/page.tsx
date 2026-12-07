@@ -1,4 +1,6 @@
 import Hero from "@/components/sections/Hero";
+import Entrance from "@/components/motion/Entrance";
+import MotionLayer from "@/components/motion/MotionLayer";
 import ScrollScene from "@/components/motion/ScrollScene";
 import Problem from "@/components/sections/Problem";
 import Proximity from "@/components/sections/Proximity";
@@ -54,6 +56,8 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <Entrance />
+      <MotionLayer />
       <Hero />
       <ScrollScene
         id="scene-alone"

@@ -7,7 +7,7 @@ import { clamp, lerp } from "@/lib/scroll";
 import { onTick, ORDER } from "@/lib/ticker";
 
 /**
- * The horizontal chapter: seven intents scrubbed sideways by vertical scroll.
+ * The horizontal chapter: the intents scrubbed sideways by vertical scroll.
  *
  * Driven by the section's own bounding rect in a rAF loop rather than by a
  * ScrollTrigger pin. Lenis already owns scroll position, and layering a pin on
@@ -18,12 +18,12 @@ import { onTick, ORDER } from "@/lib/ticker";
  * Hijacking vertical scroll to move things sideways on a phone is a trap.
  *
  * The photographs are CC0 (see IMAGE-CREDITS.md), graded down and tinted
- * lightly toward the two brand colours so seven pictures from several sources
+ * lightly toward the two brand colours so the pictures from several sources
  * read as one set. Full colour returns on hover, which is the card coming
  * alive under the pointer.
  *
  * The tint is a plain translucent gradient, not `mix-blend-mode`. A blend
- * group on each of seven cards is something the compositor re-resolves every
+ * group on each card is something the compositor re-resolves every
  * frame while the track scrubs sideways; at this opacity the two are almost
  * indistinguishable and only one of them is free.
  */
