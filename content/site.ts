@@ -209,10 +209,6 @@ export type Faq = { q: string; a: string };
 
 export const FAQ: Faq[] = [
   {
-    q: "Is this a dating app?",
-    a: "No. TieHere is for meeting in person for coffee, meals, networking, mentorship and outings. It is not a dating service, and its terms do not allow using it to arrange dates.",
-  },
-  {
     q: "Who can see where I am?",
     a: "Below level 1, nobody: meetup locations are redacted entirely. Above it, viewers receive quantised coordinates, never your exact position. Your precise location is not something the app hands to other users at any trust level.",
   },

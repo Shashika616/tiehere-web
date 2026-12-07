@@ -6,8 +6,7 @@ import { Marked } from "@/components/ui/Em";
 
 export default function Accordion({ items }: { items: Faq[] }) {
   // Everything closed on arrival. An accordion that opens one item for you
-  // reads as a rendering fault rather than as a hint, especially when the
-  // first question is "Is this a dating app?".
+  // reads as a rendering fault rather than as a hint.
   const [open, setOpen] = useState<number | null>(null);
   const baseId = useId();
 
